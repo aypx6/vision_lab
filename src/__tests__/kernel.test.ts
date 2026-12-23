@@ -7,6 +7,7 @@ import {
   normalizeKernel,
   reflect101,
 } from '../lib/kernel';
+import { pythonCNN } from '../lib/pythonCode';
 
 describe('kernel math & BORDER_REFLECT_101', () => {
   it('matches OpenCV BORDER_REFLECT_101 index reflection', () => {
@@ -83,5 +84,17 @@ describe('kernel math & BORDER_REFLECT_101', () => {
     expect(step.cells[0]?.imgY).toBe(1);
     expect(step.cells[4]?.wasBorderReflected).toBe(false);
     expect(step.clampedOutput).toBe(37); // exact average of reflected 3x3
+  });
+
+  it('emits matching CNN filter matrices in pythonCNN snippets', () => {
+    expect(pythonCNN({ filter: 'edge_h', activation: 'relu', pool: 'max', poolSize: 2 })).toContain(
+      '[[-1, -2, -1], [0, 0, 0], [1, 2, 1]]',
+    );
+    expect(pythonCNN({ filter: 'sharpen', activation: 'none', pool: 'none', poolSize: 2 })).toContain(
+      '[[0, -1, 0], [-1, 5, -1], [0, -1, 0]]',
+    );
+    expect(pythonCNN({ filter: 'laplacian', activation: 'sigmoid', pool: 'avg', poolSize: 4 })).toContain(
+      '[[0, 1, 0], [1, -4, 1], [0, 1, 0]]',
+    );
   });
 });

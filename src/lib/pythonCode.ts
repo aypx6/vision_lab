@@ -462,6 +462,16 @@ cv2.imwrite("output.png", out)
 `;
 }
 
+const CNN_KERNELS: Record<CnnFilter, string> = {
+  edge_v: '[[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]]',
+  edge_h: '[[-1, -2, -1], [0, 0, 0], [1, 2, 1]]',
+  edge_diag: '[[0, 1, 2], [-1, 0, 1], [-2, -1, 0]]',
+  sharpen: '[[0, -1, 0], [-1, 5, -1], [0, -1, 0]]',
+  blur: '[[1/9, 1/9, 1/9], [1/9, 1/9, 1/9], [1/9, 1/9, 1/9]]',
+  laplacian: '[[0, 1, 0], [1, -4, 1], [0, 1, 0]]',
+  custom: '[[0, 0, 0], [0, 1, 0], [0, 0, 0]]',
+};
+
 export function pythonCNN(p: {
   filter: CnnFilter;
   activation: CnnActivation;
@@ -479,11 +489,11 @@ export function pythonCNN(p: {
   const poolLine =
     p.pool === 'none'
       ? `pooled = act`
-      : `ph, pw = (h // ${p.poolSize}) * ${p.poolSize}, (w // ${p.poolSize}) * ${p.poolSize}\nblocks = act[:ph, :pw].reshape(ph // ${p.poolSize}, ${p.poolSize}, pw // ${p.poolSize}, ${p.poolSize})\npooled = blocks.${p.pool === 'max' ? 'max' : 'mean'}(axis=(1, 3))`;
+      : `h, w = act.shape[:2]\nph, pw = (h // ${p.poolSize}) * ${p.poolSize}, (w // ${p.poolSize}) * ${p.poolSize}\nblocks = act[:ph, :pw].reshape(ph // ${p.poolSize}, ${p.poolSize}, pw // ${p.poolSize}, ${p.poolSize})\npooled = blocks.${p.pool === 'max' ? 'max' : 'mean'}(axis=(1, 3))`;
   return `${HEADER}
 gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255.0
 # Filter: ${p.filter}
-kernel = np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]], dtype=np.float32)
+kernel = np.array(${CNN_KERNELS[p.filter]}, dtype=np.float32)
 conv = cv2.filter2D(gray, ddepth=cv2.CV_32F, kernel=kernel, borderType=cv2.BORDER_REFLECT_101)
 ${actLine}
 ${poolLine}
