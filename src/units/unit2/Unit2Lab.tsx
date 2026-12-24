@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Contrast, Move3d, Shapes } from 'lucide-react';
 import type { ImageSourceState } from '../../hooks/useImageSource';
-import { useProcessedPreview } from '../../hooks/useProcessedPreview';
+import { useProcessedPreview } from '../../hooks/useApi';
 import { pythonMask, pythonThreshold, pythonTransform } from '../../lib/pythonCode';
 import type {
   AdaptiveMode,

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { CircleDot, ScanSearch, Shapes } from 'lucide-react';
 import type { ImageSourceState } from '../../hooks/useImageSource';
-import { useProcessedPreview } from '../../hooks/useProcessedPreview';
+import { useProcessedPreview } from '../../hooks/useApi';
 import { pythonContours, pythonHough, pythonTemplate } from '../../lib/pythonCode';
 import type {
   ApiOpPayload,

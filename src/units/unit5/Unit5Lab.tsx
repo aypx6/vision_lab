@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import { Box, BrainCircuit, Scan } from 'lucide-react';
 import type { ImageSourceState } from '../../hooks/useImageSource';
-import { useProcessedPreview } from '../../hooks/useProcessedPreview';
-import { computeIoU } from '../../lib/iou';
+import { useProcessedPreview } from '../../hooks/useApi';
+import { computeIoU } from '../../lib/metrics';
 import { pythonCNN, pythonIoU } from '../../lib/pythonCode';
 import type {
   ApiOpPayload,

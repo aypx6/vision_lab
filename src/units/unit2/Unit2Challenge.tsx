@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { useProgress } from '../../hooks/useProgress';
 import { generateUnevenDocumentPair, generateObjectsScene } from '../../lib/sampleImages';
-import { useProcessedPreview } from '../../hooks/useProcessedPreview';
+import { useProcessedPreview } from '../../hooks/useApi';
 import { computeEdgeF1 } from '../../lib/metrics';
 import { pythonMask, pythonThreshold } from '../../lib/pythonCode';
 import type { AdaptiveMode, ApiOpPayload, RgbaImage, ThresholdMethod } from '../../types/vision';

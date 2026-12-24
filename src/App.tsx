@@ -1,29 +1,13 @@
 import { Suspense, lazy } from 'react';
 import { Loader2 } from 'lucide-react';
-import { useBackendStatus } from './hooks/useBackendStatus';
+import { useBackendStatus } from './hooks/useApi';
 import { useRouter } from './hooks/useRouter';
 import { AppShell } from './components/layout/AppShell';
 import { ToastHost } from './components/common/Toast';
 
 const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
-const TopicPage = lazy(() =>
-  import('./pages/TopicPage').then((m) => ({ default: m.TopicPage })),
-);
-const Unit1Module = lazy(() =>
-  import('./units/unit1/Unit1Module').then((m) => ({ default: m.Unit1Module })),
-);
-const Unit2Module = lazy(() =>
-  import('./units/unit2/Unit2Module').then((m) => ({ default: m.Unit2Module })),
-);
-const Unit3Module = lazy(() =>
-  import('./units/unit3/Unit3Module').then((m) => ({ default: m.Unit3Module })),
-);
-const Unit4Module = lazy(() =>
-  import('./units/unit4/Unit4Module').then((m) => ({ default: m.Unit4Module })),
-);
-const Unit5Module = lazy(() =>
-  import('./units/unit5/Unit5Module').then((m) => ({ default: m.Unit5Module })),
-);
+const TopicPage = lazy(() => import('./pages/TopicPage').then((m) => ({ default: m.TopicPage })));
+const UnitPage = lazy(() => import('./pages/UnitPage').then((m) => ({ default: m.UnitPage })));
 
 function PageFallback() {
   return (
@@ -44,8 +28,6 @@ export function App() {
     }
   };
   const onGoHome = () => navigate({ page: 'home' });
-  const onOpenTopic = (unitId: 'unit1' | 'unit2' | 'unit3' | 'unit4' | 'unit5') => (topicSlug: string) =>
-    navigate({ page: 'topic', unitId, topicSlug });
 
   return (
     <>
@@ -67,44 +49,15 @@ export function App() {
               onNavigate={navigate}
             />
           )}
-          {route.page === 'unit' && route.unitId === 'unit1' && (
-            <Unit1Module
+          {route.page === 'unit' && (
+            <UnitPage
+              unitId={route.unitId}
               activeTab={route.tab}
               onTabChange={onTabChange}
               onGoHome={onGoHome}
-              onOpenTopic={onOpenTopic('unit1')}
-            />
-          )}
-          {route.page === 'unit' && route.unitId === 'unit2' && (
-            <Unit2Module
-              activeTab={route.tab}
-              onTabChange={onTabChange}
-              onGoHome={onGoHome}
-              onOpenTopic={onOpenTopic('unit2')}
-            />
-          )}
-          {route.page === 'unit' && route.unitId === 'unit3' && (
-            <Unit3Module
-              activeTab={route.tab}
-              onTabChange={onTabChange}
-              onGoHome={onGoHome}
-              onOpenTopic={onOpenTopic('unit3')}
-            />
-          )}
-          {route.page === 'unit' && route.unitId === 'unit4' && (
-            <Unit4Module
-              activeTab={route.tab}
-              onTabChange={onTabChange}
-              onGoHome={onGoHome}
-              onOpenTopic={onOpenTopic('unit4')}
-            />
-          )}
-          {route.page === 'unit' && route.unitId === 'unit5' && (
-            <Unit5Module
-              activeTab={route.tab}
-              onTabChange={onTabChange}
-              onGoHome={onGoHome}
-              onOpenTopic={onOpenTopic('unit5')}
+              onOpenTopic={(topicSlug) =>
+                navigate({ page: 'topic', unitId: route.unitId, topicSlug })
+              }
             />
           )}
         </Suspense>

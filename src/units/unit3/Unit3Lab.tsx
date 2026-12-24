@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Filter, Grid3X3, Hexagon, Sparkles } from 'lucide-react';
 import type { ImageSourceState } from '../../hooks/useImageSource';
-import { useProcessedPreview } from '../../hooks/useProcessedPreview';
+import { useProcessedPreview } from '../../hooks/useApi';
 import {
   KERNEL_PRESETS,
   getKernelPreset,

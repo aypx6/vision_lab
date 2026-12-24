@@ -1,4 +1,4 @@
-import type { RgbaImage } from '../types/vision';
+import type { Box2D, HistogramData, RgbaImage } from '../types/vision';
 import { clampByte, rgbToGray } from './color';
 
 /** Mean Absolute Error (0..255) across RGB channels. */
@@ -177,4 +177,71 @@ export function computeEdgeF1(
     totalTarget,
     overlay: { width: w, height: h, data: overlay },
   };
+}
+
+/** Compute 256-bin R, G, B, and BT.601 luminance (Y) histograms. */
+export function computeHistogram(img: RgbaImage): HistogramData {
+  const r = new Array<number>(256).fill(0);
+  const g = new Array<number>(256).fill(0);
+  const b = new Array<number>(256).fill(0);
+  const y = new Array<number>(256).fill(0);
+
+  for (let i = 0; i < img.data.length; i += 4) {
+    const rv = img.data[i] ?? 0;
+    const gv = img.data[i + 1] ?? 0;
+    const bv = img.data[i + 2] ?? 0;
+    const yv = rgbToGray(rv, gv, bv);
+    r[rv] = (r[rv] ?? 0) + 1;
+    g[gv] = (g[gv] ?? 0) + 1;
+    b[bv] = (b[bv] ?? 0) + 1;
+    y[yv] = (y[yv] ?? 0) + 1;
+  }
+
+  return { r, g, b, y };
+}
+
+export interface IoUBreakdown {
+  intersectionArea: number;
+  areaA: number;
+  areaB: number;
+  unionArea: number;
+  iou: number;
+  interRect: { x: number; y: number; w: number; h: number } | null;
+}
+
+/** Exact Intersection over Union (IoU) calculation for axis-aligned bounding boxes. */
+export function computeIoU(a: Box2D, b: Box2D): IoUBreakdown {
+  const x1 = Math.max(a.x, b.x);
+  const y1 = Math.max(a.y, b.y);
+  const x2 = Math.min(a.x + a.w, b.x + b.w);
+  const y2 = Math.min(a.y + a.h, b.y + b.h);
+  const iw = Math.max(0, x2 - x1);
+  const ih = Math.max(0, y2 - y1);
+  const inter = iw * ih;
+  const areaA = Math.max(0, a.w) * Math.max(0, a.h);
+  const areaB = Math.max(0, b.w) * Math.max(0, b.h);
+  const union = areaA + areaB - inter;
+  return {
+    intersectionArea: inter,
+    areaA,
+    areaB,
+    unionArea: union,
+    iou: union > 0 ? inter / union : 0,
+    interRect: inter > 0 ? { x: x1, y: y1, w: iw, h: ih } : null,
+  };
+}
+
+/** Greedy Non-Maximum Suppression (NMS) ordered by descending confidence score. */
+export function runNMS<T extends Box2D & { score: number }>(
+  boxes: T[],
+  iouThreshold: number,
+): T[] {
+  const ordered = [...boxes].sort((a, b) => b.score - a.score);
+  const kept: T[] = [];
+  for (const cand of ordered) {
+    if (kept.every((k) => computeIoU(cand, k).iou < iouThreshold)) {
+      kept.push(cand);
+    }
+  }
+  return kept;
 }

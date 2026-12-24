@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { computeIoU } from '../../lib/iou';
+import { computeIoU } from '../../lib/metrics';
 import { pythonIoU } from '../../lib/pythonCode';
 import type { Box2D } from '../../types/vision';
 import { CheckCircle2 } from 'lucide-react';

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { generateCountingChallenge, mulberry32 } from '../../lib/sampleImages';
 import { clampByte } from '../../lib/color';
-import { useProcessedPreview } from '../../hooks/useProcessedPreview';
+import { useProcessedPreview } from '../../hooks/useApi';
 import { pythonContours } from '../../lib/pythonCode';
 import type { ApiOpPayload, RgbaImage } from '../../types/vision';
 import { CheckCircle2 } from 'lucide-react';

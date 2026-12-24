@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { BarChart3, Crosshair, Palette, SunMedium } from 'lucide-react';
 import type { ImageSourceState } from '../../hooks/useImageSource';
-import { useProcessedPreview } from '../../hooks/useProcessedPreview';
-import { computeHistogram } from '../../lib/histogram';
+import { useProcessedPreview } from '../../hooks/useApi';
+import { computeHistogram } from '../../lib/metrics';
 import { isGrayscaleImage } from '../../lib/color';
 import {
   pythonBrightnessContrast,

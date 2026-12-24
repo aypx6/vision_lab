@@ -6,7 +6,7 @@ import {
 } from '../../lib/sampleImages';
 import { applyBrightnessContrast, clampByte } from '../../lib/color';
 import { buildDiffOverlay, computePSNR } from '../../lib/metrics';
-import { computeHistogram } from '../../lib/histogram';
+import { computeHistogram } from '../../lib/metrics';
 import { pythonBrightnessContrast } from '../../lib/pythonCode';
 import { CheckCircle2 } from 'lucide-react';
 import { type ChallengeKey, useProgress } from '../../hooks/useProgress';
