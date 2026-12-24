@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CircleDot, ScanSearch, Shapes } from 'lucide-react';
 import type { ImageSourceState } from '../../hooks/useImageSource';
 import { useProcessedPreview } from '../../hooks/useApi';
+import { drawRgbaToCanvas } from '../../lib/imageUtils';
 import { pythonContours, pythonHough, pythonTemplate } from '../../lib/pythonCode';
 import type {
   ApiOpPayload,
@@ -307,6 +308,25 @@ export function Unit4Lab({ source }: Unit4LabProps) {
 
           {tool === 'template' && (
             <div className="space-y-4 rounded-xl border border-border bg-surface p-4">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-medium text-ink">Drag to pick template patch</span>
+                  <span className="font-mono text-amber-300">
+                    {tplSize}×{tplSize} @ ({tplX}, {tplY})
+                  </span>
+                </div>
+                <TemplateCropPicker
+                  image={source.image}
+                  tx={tplX}
+                  ty={tplY}
+                  size={tplSize}
+                  onChange={(nx, ny, ns) => {
+                    setTplX(nx);
+                    setTplY(ny);
+                    setTplSize(ns);
+                  }}
+                />
+              </div>
               <div className="grid grid-cols-2 gap-1.5">
                 {(['boxes', 'heatmap'] as TemplateView[]).map((v) => (
                   <button
@@ -345,6 +365,97 @@ export function Unit4Lab({ source }: Unit4LabProps) {
       </div>
 
       <CodePanel code={pythonCode} />
+    </div>
+  );
+}
+
+/** Interactive click-and-drag square patch selector synced with template matching sliders. */
+function TemplateCropPicker({
+  image,
+  tx,
+  ty,
+  size,
+  onChange,
+}: {
+  image: ImageSourceState['image'];
+  tx: number;
+  ty: number;
+  size: number;
+  onChange: (x: number, y: number, size: number) => void;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    if (canvasRef.current) drawRgbaToCanvas(canvasRef.current, image);
+  }, [image]);
+
+  const toImgCoords = (clientX: number, clientY: number) => {
+    const rect = wrapRef.current?.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) return { x: 0, y: 0 };
+    return {
+      x: Math.max(0, Math.min(image.width, Math.round(((clientX - rect.left) / rect.width) * image.width))),
+      y: Math.max(0, Math.min(image.height, Math.round(((clientY - rect.top) / rect.height) * image.height))),
+    };
+  };
+
+  const handleDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const pt = toImgCoords(e.clientX, e.clientY);
+    dragStartRef.current = pt;
+    const clampedX = Math.max(0, Math.min(image.width - size, Math.round(pt.x - size / 2)));
+    const clampedY = Math.max(0, Math.min(image.height - size, Math.round(pt.y - size / 2)));
+    onChange(clampedX, clampedY, size);
+  };
+
+  const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragStartRef.current) return;
+    const pt = toImgCoords(e.clientX, e.clientY);
+    const start = dragStartRef.current;
+    const side = Math.max(
+      24,
+      Math.min(120, Math.round(Math.max(Math.abs(pt.x - start.x), Math.abs(pt.y - start.y)))),
+    );
+    const rawX = pt.x >= start.x ? start.x : start.x - side;
+    const rawY = pt.y >= start.y ? start.y : start.y - side;
+    const nx = Math.max(0, Math.min(image.width - side, rawX));
+    const ny = Math.max(0, Math.min(image.height - side, rawY));
+    onChange(nx, ny, side);
+  };
+
+  const handleUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStartRef.current) {
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore already released
+      }
+      dragStartRef.current = null;
+    }
+  };
+
+  return (
+    <div
+      ref={wrapRef}
+      style={{ aspectRatio: `${image.width} / ${image.height}` }}
+      onPointerDown={handleDown}
+      onPointerMove={handleMove}
+      onPointerUp={handleUp}
+      onPointerCancel={handleUp}
+      className="relative w-full cursor-crosshair touch-none overflow-hidden rounded-lg border border-border bg-canvas select-none"
+      title="Click or drag to select a square template patch"
+    >
+      <canvas ref={canvasRef} className="h-full w-full object-contain" aria-label="Template patch selector" />
+      <div
+        className="pointer-events-none absolute border-2 border-amber-400 bg-amber-400/15 shadow-[0_0_0_1px_rgba(0,0,0,0.75)]"
+        style={{
+          left: `${(tx / image.width) * 100}%`,
+          top: `${(ty / image.height) * 100}%`,
+          width: `${(size / image.width) * 100}%`,
+          height: `${(size / image.height) * 100}%`,
+        }}
+      />
     </div>
   );
 }
