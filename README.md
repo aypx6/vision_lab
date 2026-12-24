@@ -94,32 +94,114 @@ Keyboard shortcuts: press `0` for Home, `1`–`5` to jump to any module, `←`/`
 
 ## Getting Started
 
-### Local development
+### Prerequisites
+- **Node.js** 20+ (22 recommended) and `npm`
+- **Python** 3.10+ (3.12 recommended)
+- **Git** (or download the repo ZIP from GitHub)
+
+---
+
+### macOS & Linux
 
 ```bash
+# 1. Clone the repository
+git clone https://github.com/aypx6/vision_lab.git
+cd vision_lab
+
+# 2. Install frontend dependencies
 npm install
+
+# 3. Create Python virtualenv & install backend dependencies
 python3 -m venv .venv
-.venv/bin/pip install -r backend/requirements.txt
-```
+source .venv/bin/activate
+pip install -r backend/requirements.txt
 
-Start **both** FastAPI (`http://127.0.0.1:8000`) and Vite (`http://localhost:5173`, proxying `/api` → `:8000`) in one terminal:
-
-```bash
+# 4. Run BOTH FastAPI (port 8000) and Vite (port 5173) in one terminal
 npm start
 ```
 
-*(or `npm run dev:all`, or separately via `npm run backend` and `npm run dev`.)*
+Open `http://localhost:5173` (FastAPI API docs: `http://127.0.0.1:8000/docs`).
 
-FastAPI interactive docs: `http://127.0.0.1:8000/docs`.
+To run **production mode** locally (single server serving built `dist/` + `/api`):
+```bash
+npm run build
+.venv/bin/uvicorn backend.main:app --host 0.0.0.0 --port 8000
+```
+Open `http://localhost:8000`.
 
-### Docker (single container)
+---
+
+### Windows (PowerShell)
+
+```powershell
+# 1. Clone the repository
+git clone https://github.com/aypx6/vision_lab.git
+cd vision_lab
+
+# 2. Install frontend dependencies
+npm install
+
+# 3. Create Python virtualenv & install backend dependencies
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r backend\requirements.txt
+
+# 4. Run BOTH FastAPI (port 8000) and Vite (port 5173) in one terminal
+npm start
+```
+
+> If PowerShell blocks script activation, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or skip activation and call `.\.venv\Scripts\pip.exe install -r backend\requirements.txt`.
+
+To run servers **separately** on Windows:
+```powershell
+# Terminal 1 (FastAPI backend)
+.\.venv\Scripts\uvicorn.exe backend.main:app --reload --host 127.0.0.1 --port 8000
+
+# Terminal 2 (Vite frontend)
+npm run dev
+```
+
+To run **production mode** locally (single server on port `8000`):
+```powershell
+npm run build
+.\.venv\Scripts\uvicorn.exe backend.main:app --host 0.0.0.0 --port 8000
+```
+
+---
+
+### Windows (Command Prompt / CMD)
+
+```cmd
+git clone https://github.com/aypx6/vision_lab.git
+cd vision_lab
+npm install
+py -m venv .venv
+.venv\Scripts\activate.bat
+pip install -r backend\requirements.txt
+npm start
+```
+
+---
+
+### Docker (macOS, Linux & Windows)
 
 ```bash
+git clone https://github.com/aypx6/vision_lab.git
+cd vision_lab
 docker build -t visionlab .
-docker run -p 8000:8000 visionlab
+docker run --rm -p 8000:8000 visionlab
 ```
 
 Open `http://localhost:8000` — FastAPI serves both `/api/*` and the built React SPA from `dist/`.
+
+### Running Tests
+
+| OS | Frontend checks | Backend tests |
+| --- | --- | --- |
+| macOS / Linux | `npm run typecheck && npm test && npm run build` | `npm run test:backend` *(or `.venv/bin/pytest -v backend/test_api.py`)* |
+| Windows | `npm run typecheck && npm test && npm run build` | `.venv\Scripts\pytest.exe -v backend\test_api.py` |
+
+*(If `pytest` isn't installed in `.venv` yet, run `pip install pytest httpx` inside the activated venv.)*
 
 ---
 
