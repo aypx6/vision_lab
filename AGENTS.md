@@ -10,8 +10,7 @@ Quick orientation so edits go straight to the right file with minimal traversal.
 ## Key Files
 - `src/App.tsx` — Lazy root routes (`HomePage`, `TopicPage`, `UnitPage`) + `ToastHost`.
 - `src/data/curriculum.ts` — Single source of truth for Units 1–5 metadata, slugs, outcomes, icons.
-- `src/data/topics.ts` — 19 GeeksforGeeks-style topic tutorials (`/unit-{1..5}/topic/<slug>`).
-- `src/data/topicQuizzes.ts` — 1-question interactive Quick Checks per topic.
+- `src/data/topics.ts` — 19 GeeksforGeeks-style topic tutorials + interactive Quick Checks (`/unit-{1..5}/topic/<slug>`).
 - `src/pages/HomePage.tsx` — `/` course landing page with resume banner and mastery stats.
 - `src/pages/UnitPage.tsx` — Shared lazy wrapper for Units 1–5 (`learn` / `lab` / `challenge`).
 - `src/pages/TopicPage.tsx` — Tutorial article page with TOC, Quick Check, and read checkpoint.

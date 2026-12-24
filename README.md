@@ -31,7 +31,7 @@ Keyboard shortcuts: press `0` for Home, `1`–`5` to jump to any module, `←`/`
 - **Drag-and-drop image upload**: drop any PNG/JPEG/WebP/BMP/GIF directly onto a Lab preview canvas (auto-downscaled to ≤ 1280 px on the long side).
 - **Live Python code panel**: collapsible snippets that stay synced with controls (including exact CNN filter matrices) and run as pasted on `input.png`.
 - **Unit 3 Kernel Editor**: heat-tinted positive/negative weight cells, one-click preset reset, correlation vs 180°-flipped convolution toggle, and single-pixel `BORDER_REFLECT_101` step-through.
-- **Unit 4 Template Matching**: click directly on the image to reposition the template patch (synced with sliders), heatmap & detection box views.
+- **Unit 4 Template Matching**: interactive drag-to-crop `TemplateCropPicker` (synced with sliders), heatmap & detection box views.
 - **Unit 5 IoU Canvas**: drag the prediction box and its bottom-right corner handle directly on the SVG canvas with live intersection shading.
 - **Collapsible desktop sidebar** and responsive mobile drawer/tabs.
 
@@ -158,7 +158,7 @@ Verifies BT.601 grayscale, `np.clip` brightness/contrast, Emboss correlation, an
 │   └── generate_fixtures.mjs  # Builds deterministic parity fixtures
 └── src/
     ├── App.tsx                # Top-level lazy routes, AppShell & ToastHost
-    ├── data/                  # curriculum.ts, topics.ts, topicQuizzes.ts
+    ├── data/                  # curriculum.ts, topics.ts (incl. Quick Check quizzes)
     ├── pages/                 # HomePage.tsx, UnitPage.tsx, TopicPage.tsx
     ├── components/            # AppShell, ModuleLayout, SplitCompare, CodePanel, Toast, HistogramChart
     ├── hooks/                 # useApi, useImageSource, useProgress, useRouter
