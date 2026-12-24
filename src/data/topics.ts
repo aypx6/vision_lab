@@ -6,6 +6,13 @@ export interface TopicParamRow {
   notes: string;
 }
 
+export interface TopicQuizQuestion {
+  question: string;
+  options: string[];
+  answerIndex: number;
+  explanation: string;
+}
+
 export interface TopicArticle {
   slug: string;
   unitId: UnitId;
@@ -742,4 +749,209 @@ export function getTopicsForUnit(unitId: UnitId): TopicArticle[] {
 
 export function getTopicBySlug(unitId: UnitId, slug: string): TopicArticle | undefined {
   return TOPICS.find((t) => t.unitId === unitId && t.slug === slug);
+}
+
+export const TOPIC_QUIZZES: Record<string, TopicQuizQuestion[]> = {
+  channels: [
+    {
+      question: 'In what channel order does Python’s cv2.imread("input.png") return a colour image?',
+      options: ['RGB', 'RGBA', 'BGR', 'HSV'],
+      answerIndex: 2,
+      explanation: 'OpenCV loads colour images in BGR order, whereas HTML Canvas stores pixels as RGBA.',
+    },
+    {
+      question: 'How do you access the pixel at horizontal x=160 and vertical y=120 in NumPy/OpenCV?',
+      options: ['img[160, 120]', 'img[120, 160]', 'img.get(160, 120)', 'img(120, 160)'],
+      answerIndex: 1,
+      explanation: 'Image arrays have shape (height, width, channels), so row y comes before column x.',
+    },
+  ],
+  grayscale: [
+    {
+      question: 'Which channel has the largest weight in BT.601 grayscale conversion?',
+      options: ['Red (0.299)', 'Green (0.587)', 'Blue (0.114)', 'All equal (0.333)'],
+      answerIndex: 1,
+      explanation: 'Human eyes are most sensitive to green light, so BT.601 assigns 0.587 to green.',
+    },
+  ],
+  hsv: [
+    {
+      question: 'What is the valid range of the 8-bit Hue (H) channel in OpenCV HSV?',
+      options: ['0 to 360', '0 to 255', '0 to 179', '−180 to 180'],
+      answerIndex: 2,
+      explanation: 'OpenCV halves the 0–359° hue angle to 0–179 so it fits in a single uint8 byte.',
+    },
+  ],
+  'brightness-contrast': [
+    {
+      question: 'Why should you use np.clip(alpha * I + beta, 0, 255) instead of cv2.convertScaleAbs?',
+      options: [
+        'convertScaleAbs is slower on CPU',
+        'convertScaleAbs takes absolute values of negative numbers, turning dark pixels bright',
+        'convertScaleAbs only works on grayscale images',
+        'np.clip converts BGR to RGB automatically',
+      ],
+      answerIndex: 1,
+      explanation: 'For pixel=20, α=1, β=−50: np.clip gives 0 (black), while convertScaleAbs gives |−30| = 30.',
+    },
+  ],
+  histogram: [
+    {
+      question: 'When equalising a colour image, which channel should you equalise to keep colours natural?',
+      options: ['R, G, and B separately', 'Luminance (Y) only in YCrCb', 'Hue (H) in HSV', 'Alpha (A)'],
+      answerIndex: 1,
+      explanation: 'Equalising Y alone boosts contrast while Cr and Cb preserve the original hues.',
+    },
+  ],
+  thresholding: [
+    {
+      question: 'Which thresholding method handles a strong diagonal shadow across a scanned document?',
+      options: ['Global binary with T=127', 'Otsu thresholding', 'Adaptive thresholding', 'THRESH_TRUNC'],
+      answerIndex: 2,
+      explanation: 'Adaptive thresholding computes a fresh local cutoff per pixel from its blockSize neighbourhood.',
+    },
+  ],
+  masking: [
+    {
+      question: 'Which OpenCV bitwise call keeps image pixels only where mask == 255?',
+      options: ['cv2.bitwise_or', 'cv2.bitwise_xor', 'cv2.bitwise_and', 'cv2.bitwise_not'],
+      answerIndex: 2,
+      explanation: 'bitwise_and(img, img, mask=mask) preserves pixels inside the white mask and zeros the rest.',
+    },
+  ],
+  transforms: [
+    {
+      question: 'Which interpolation mode should you use when resizing a binary or class-label mask?',
+      options: ['INTER_NEAREST', 'INTER_LINEAR', 'INTER_CUBIC', 'INTER_LANCZOS4'],
+      answerIndex: 0,
+      explanation: 'Nearest-neighbour never blends adjacent pixels, preventing invalid intermediate label values.',
+    },
+  ],
+  kernels: [
+    {
+      question: 'What does cv2.filter2D compute by default?',
+      options: [
+        'True convolution (kernel flipped 180°)',
+        'Cross-correlation (kernel NOT flipped)',
+        'Median filtering',
+        'Fourier transform multiplication',
+      ],
+      answerIndex: 1,
+      explanation: 'filter2D computes cross-correlation. Flip the kernel 180° first to get true convolution.',
+    },
+  ],
+  median: [
+    {
+      question: 'Why does a median filter beat Gaussian blur on salt-and-pepper noise?',
+      options: [
+        'It uses a larger kernel automatically',
+        'Extreme 0/255 outliers sit at the ends when sorted and cannot shift the middle value',
+        'It increases image contrast',
+        'It converts RGB to HSV internally',
+      ],
+      answerIndex: 1,
+      explanation: 'Sorting picks the middle intensity, discarding isolated black/white spikes without blurring edges.',
+    },
+  ],
+  morphology: [
+    {
+      question: 'Which morphological operation removes small stray bright noise specks outside objects?',
+      options: ['Closing (dilate → erode)', 'Opening (erode → dilate)', 'Dilation alone', 'Gradient'],
+      answerIndex: 1,
+      explanation: 'Erosion erases tiny bright specks first, then dilation restores the main objects back to size.',
+    },
+  ],
+  sobel: [
+    {
+      question: 'Why should cv2.Sobel use ddepth=cv2.CV_32F instead of uint8?',
+      options: [
+        'uint8 drops negative bright-to-dark edge derivatives (clipping them to 0)',
+        'CV_32F automatically runs Canny hysteresis',
+        'Sobel cannot read uint8 inputs',
+        'CV_32F makes edges 1 pixel wide',
+      ],
+      answerIndex: 0,
+      explanation: 'Edges going from bright to dark have negative gradients; uint8 would clip half your edges to zero.',
+    },
+  ],
+  canny: [
+    {
+      question: 'What happens to a weak edge pixel (T_low ≤ G < T_high) during Canny hysteresis?',
+      options: [
+        'Always discarded',
+        'Always kept',
+        'Kept only if connected to a strong edge pixel (G ≥ T_high)',
+        'Inverted to black',
+      ],
+      answerIndex: 2,
+      explanation: 'Hysteresis preserves faint continuations of true edges while rejecting isolated noise speckles.',
+    },
+  ],
+  contours: [
+    {
+      question: 'What circularity score (4π · Area / Perimeter²) corresponds to a perfect circle?',
+      options: ['0.25', '0.50', '0.785', '1.00'],
+      answerIndex: 3,
+      explanation: 'A circle encloses the maximum possible area for a given perimeter, achieving circularity = 1.0.',
+    },
+  ],
+  hough: [
+    {
+      question: 'In HoughCircles, what happens when you lower param2?',
+      options: [
+        'Fewer, stricter circles are detected',
+        'More circles are detected (including more false positives)',
+        'The image is blurred more heavily',
+        'Circle radii are doubled',
+      ],
+      answerIndex: 1,
+      explanation: 'param2 is the accumulator vote threshold for circle centres; lowering it accepts weaker peaks.',
+    },
+  ],
+  'template-matching': [
+    {
+      question: 'What is the main limitation of basic cv2.matchTemplate?',
+      options: [
+        'It only works on PNG images',
+        'It is not invariant to rotation or scale changes',
+        'It always returns negative scores',
+        'It requires a GPU',
+      ],
+      answerIndex: 1,
+      explanation: 'Correlation assumes the target appears at roughly the same scale and orientation as the template.',
+    },
+  ],
+  'cnn-layer': [
+    {
+      question: 'What spatial output shape does a 2×2 MaxPool produce from a 480×640 feature map?',
+      options: ['480×640', '240×320', '120×160', '960×1280'],
+      answerIndex: 1,
+      explanation: 'A 2×2 pooling window with stride 2 halves both height and width.',
+    },
+  ],
+  iou: [
+    {
+      question: 'Two 100×100 boxes overlap on a 50×100 strip. What is their IoU?',
+      options: ['0.500', '0.333', '0.250', '0.667'],
+      answerIndex: 1,
+      explanation: 'Intersection = 5,000; Union = 10,000 + 10,000 − 5,000 = 15,000; IoU = 5,000 / 15,000 ≈ 0.333.',
+    },
+  ],
+  nms: [
+    {
+      question: 'In greedy NMS, what happens if the IoU threshold τ is set very low (e.g., 0.1)?',
+      options: [
+        'Duplicate boxes are never removed',
+        'Aggressive suppression may delete valid neighbouring objects standing close together',
+        'Confidence scores are multiplied by 2',
+        'Only the lowest-scoring box is kept',
+      ],
+      answerIndex: 1,
+      explanation: 'A very low τ suppresses any overlapping lower-scoring box, even if it belongs to a nearby object.',
+    },
+  ],
+};
+
+export function getQuizForTopic(slug: string): TopicQuizQuestion[] {
+  return TOPIC_QUIZZES[slug] ?? [];
 }

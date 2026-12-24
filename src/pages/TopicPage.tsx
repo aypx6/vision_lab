@@ -8,13 +8,14 @@ import {
   Clock,
   Copy,
   FlaskConical,
+  HelpCircle,
   Home,
   ListOrdered,
   Sparkles,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getModuleById } from '../data/curriculum';
-import { TOPICS, getTopicBySlug, getTopicsForUnit } from '../data/topics';
+import { TOPICS, getQuizForTopic, getTopicBySlug, getTopicsForUnit } from '../data/topics';
 import type { RouteState } from '../hooks/useRouter';
 import type { UnitId } from '../types/vision';
 import { showToast } from '../components/common/Toast';
@@ -28,11 +29,20 @@ interface TopicPageProps {
 
 export function TopicPage({ unitId, topicSlug, onNavigate }: TopicPageProps) {
   const [copied, setCopied] = useState(false);
+  const [answers, setAnswers] = useState<Record<number, number>>({});
   const { isTopicRead, toggleTopicRead } = useProgress();
   const mod = getModuleById(unitId);
   const unitTopics = getTopicsForUnit(unitId);
   const topic = getTopicBySlug(unitId, topicSlug) ?? unitTopics[0]!;
+  const quiz = getQuizForTopic(topic.slug);
   const isCompleted = isTopicRead(topic.unitId, topic.slug);
+
+  useEffect(() => {
+    setAnswers({});
+  }, [unitId, topicSlug]);
+
+  const quizAllCorrect =
+    quiz.length > 0 && quiz.every((q, i) => answers[i] === q.answerIndex);
 
   const handleToggleRead = () => {
     const next = toggleTopicRead(topic.unitId, topic.slug);
@@ -256,6 +266,76 @@ export function TopicPage({ unitId, topicSlug, onNavigate }: TopicPageProps) {
           </div>
         </section>
 
+        {/* Interactive Quick-Check Quiz */}
+        {quiz.length > 0 && (
+          <section id="quiz" className="vl-card space-y-4 rounded-xl border border-indigo-500/30 bg-indigo-500/[0.04] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
+                <HelpCircle className="h-4 w-4 text-indigo-300" />
+                Quick Check
+              </h2>
+              {quizAllCorrect && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-ok/40 bg-ok/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                  <CheckCircle2 className="h-3 w-3" />
+                  All correct!
+                </span>
+              )}
+            </div>
+
+            <div className="space-y-4">
+              {quiz.map((q, qIdx) => {
+                const picked = answers[qIdx];
+                const isRight = picked === q.answerIndex;
+                return (
+                  <div key={q.question} className="space-y-2.5 rounded-lg border border-border bg-canvas/70 p-4">
+                    <div className="text-sm font-medium text-ink">
+                      <span className="mr-1.5 font-mono text-xs text-accent">Q{qIdx + 1}.</span>
+                      {q.question}
+                    </div>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {q.options.map((opt, oIdx) => {
+                        const chosen = picked === oIdx;
+                        const correctOpt = oIdx === q.answerIndex;
+                        let cls =
+                          'border-border bg-surface text-ink-secondary hover:border-border-strong hover:text-ink';
+                        if (picked !== undefined) {
+                          if (correctOpt) {
+                            cls = 'border-ok/60 bg-ok/15 text-emerald-200';
+                          } else if (chosen && !correctOpt) {
+                            cls = 'border-danger/60 bg-danger/15 text-red-200';
+                          } else {
+                            cls = 'border-border bg-surface/50 text-ink-muted';
+                          }
+                        }
+                        return (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => setAnswers((prev) => ({ ...prev, [qIdx]: oIdx }))}
+                            className={`rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors ${cls}`}
+                          >
+                            {opt}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {picked !== undefined && (
+                      <p
+                        className={`text-xs leading-relaxed ${
+                          isRight ? 'text-emerald-300' : 'text-amber-200'
+                        }`}
+                      >
+                        <strong>{isRight ? 'Correct! ' : 'Not quite — '}</strong>
+                        {q.explanation}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         {/* Checkpoint action bar */}
         <section className="vl-card flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-5 py-4">
           <div>
@@ -330,6 +410,7 @@ export function TopicPage({ unitId, topicSlug, onNavigate }: TopicPageProps) {
               <li><a href="#parameters" className="hover:text-ink">Parameters Table</a></li>
               <li><a href="#code" className="hover:text-ink">Python Example</a></li>
               <li><a href="#takeaways" className="hover:text-ink">Pros & Pitfalls</a></li>
+              {quiz.length > 0 && <li><a href="#quiz" className="hover:text-ink">Quick Check Quiz</a></li>}
             </ul>
           </div>
 
