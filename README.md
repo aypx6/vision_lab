@@ -4,6 +4,43 @@ An interactive, multi-page educational web app for learning computer vision by i
 
 ---
 
+## Project Flowchart
+
+```mermaid
+flowchart TD
+    Start(["Open VisionLab (/)"]) --> Home["Course Home Page<br/>Resume Banner & Mastery Stats"]
+
+    Home -->|"Pick Module (1-5) or Resume"| Unit["Unit Module Page<br/>(/unit-1 to /unit-5)"]
+
+    Unit --> Learn["1. Learn Tab<br/>Formulas, Intuition & Visuals"]
+    Unit --> Lab["2. Lab Tab<br/>Live Controls & Python Code"]
+    Unit --> Challenge["3. Challenge Tab<br/>Graded Tasks (13 Total)"]
+
+    Learn -->|"Open Topic Card"| Topic["Topic Tutorial Page<br/>(/unit-X/topic/slug)<br/>Steps, Table, Code & Quick Check"]
+    Topic -->|"Mark Checkpoint Complete"| Progress[("localStorage<br/>visionlab.progress.v2<br/>32 Checkpoints + Last Location")]
+    Topic -->|"Try Live"| Lab
+
+    Learn -->|"Next Step"| Lab
+    Lab -->|"Next Step"| Challenge
+    Challenge -->|"Score >= Pass Mark"| Progress
+    Progress -.->|"Updates Mastery & Resume"| Home
+
+    subgraph Processing["Live Image Processing Pipeline"]
+        direction LR
+        Input["Image Source<br/>Sample / Upload / Webcam<br/>(RGBA, max 1280 px)"] --> Client["apiClient.ts<br/>AbortController<br/>(Drops Stale Frames)"]
+        Client -->|"POST /api/process<br/>(raw RGBA + JSON)"| API["FastAPI Backend<br/>backend/main.py"]
+        API --> CV["OpenCV + NumPy<br/>backend/processor.py<br/>(BORDER_REFLECT_101)"]
+        CV -->|"RGBA + X-Elapsed-Ms<br/>+ X-Meta-Json"| Preview["SplitCompare View<br/>Split / Side-by-side / Export PNG"]
+    end
+
+    Lab --> Input
+    Challenge --> Input
+    Preview -->|"Live Output & Telemetry"| Lab
+    Preview -->|"PSNR / Edge F1 / Count / IoU"| Challenge
+```
+
+---
+
 ## Pages & URL Routes
 
 | URL | Page |
