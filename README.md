@@ -1,6 +1,6 @@
 # VisionLab
 
-An interactive web app for learning computer vision by inspecting real pixel math, experimenting with **OpenCV (Python)** via a **FastAPI** backend, and solving measurable challenges. Every module has three tabs: **Learn**, **Lab**, and **Challenge**.
+An interactive, multi-page educational web app for learning computer vision by inspecting real pixel math, experimenting with **OpenCV (Python)** via a **FastAPI** backend, reading structured topic tutorials, and solving measurable challenges.
 
 ---
 
@@ -8,113 +8,81 @@ An interactive web app for learning computer vision by inspecting real pixel mat
 
 | URL | Page |
 | --- | --- |
-| `/` | **Course Home** — Learning loop, mastery overview, module cards, outcomes & durations |
+| `/` | **Course Home** — Learning loop, saved checkpoint resume banner, `X / 32` mastery stats, module cards |
 | `/unit-1/{learn\|lab\|challenge}` | **Module 1 — Image Fundamentals** |
 | `/unit-2/{learn\|lab\|challenge}` | **Module 2 — Thresholding, Masking & Transforms** |
 | `/unit-3/{learn\|lab\|challenge}` | **Module 3 — Filtering, Edges & Morphology** |
 | `/unit-4/{learn\|lab\|challenge}` | **Module 4 — Contours, Hough & Template Matching** |
 | `/unit-5/{learn\|lab\|challenge}` | **Module 5 — CNNs, Detection & IoU** |
+| `/unit-{1–5}/topic/<slug>` | **Dedicated Topic Tutorials** (19 GeeksforGeeks-style articles with TOC, formulas, step-by-step walkthroughs, parameter tables, copyable Python, pros/pitfalls, and interactive Quick Checks) |
 
-Keyboard shortcuts: press `0` for Home, `1`–`5` to jump to any module, and `?` for the shortcut guide.
+Keyboard shortcuts: press `0` for Home, `1`–`5` to jump to any module, `←`/`→` for the split slider, `Shift + Arrows` to nudge the pixel inspector by 10 px, and `?` for the shortcut modal.
 
-## Curriculum (Units 1–5 Complete · 13 Challenges)
+---
 
-| Unit | Title | Status |
-| --- | --- | --- |
-| 1 | **Image Fundamentals** — Pixel inspector, RGB/HSV/grayscale spaces, brightness & contrast, histogram & luminance equalisation, contrast-restoration challenge | Available |
-| 2 | **Thresholding, Masking & Transforms** — Global, Otsu & adaptive thresholding, binary masks & bitwise ops (`AND`/`OR`/`NOT`/`XOR`), resize/rotate/translate/flip/affine/perspective warps, shadowed-document challenge | Available |
-| 3 | **Filtering, Edges & Morphology** — 3×3 / 5×5 kernel editor with step-through math, median filter, morphology (erode/dilate/open/close/gradient), Canny & Sobel comparison, denoising & edge-matching challenges | Available |
-| 4 | **Contours, Hough & Template Matching** — Contour extraction, area/perimeter/vertices table & polygon approximation, Hough Lines & Circles, `TM_CCOEFF_NORMED` heatmap & boxes, object-counting challenge | Available |
-| 5 | **CNNs, Detection & IoU** — Interactive Conv → Activation → Pool feature-map visualiser, classical contour-blob detector with live NMS IoU slider, bounding-box IoU calculator & localisation challenge | Available |
+## Curriculum (Units 1–5 Complete · 32 Checkpoints)
 
-### What's Inside Each Unit
+- **19 Topic Tutorials** with **Mark as Read** checkpoints, per-topic **Quick Check** quizzes, and green completion badges in both the Learn strip and sticky sidebar.
+- **13 Practical Challenges** with calibrated pass marks, error/F1 overlays, hints, saved best scores, and toast celebrations.
+- **Persistent Checkpoint & Resume**: progress and last visited location auto-save to `localStorage` (`visionlab.progress.v2`) with one-click **Resume** from both the Home page and sidebar.
 
-**Unit 1 — Image Fundamentals**
-- **Pixel inspector**: Hover, tap/click to lock, or use arrow keys (`Shift + Arrows` for ±10 px) to inspect coordinates, RGB, OpenCV 8-bit HSV (`H: 0–179`), BT.601 grayscale, and a zoomed 7×7 neighbourhood matrix.
-- **Colour spaces**: View original, grayscale (`Y = 0.299R + 0.587G + 0.114B`), individual R/G/B channels, H/S/V channels, and a false-colour HSV tensor view.
-- **Brightness & contrast**: Live sliders for `clip(α · I + β, 0, 255)` with before/after split comparison.
-- **Histogram & equalisation**: Recharts intensity histogram with luminance-only (`YCrCb` Y-channel) equalisation for colour images.
-- **Challenge**: Restore a deliberately washed-out image, scored with PSNR against the clean reference, plus a difference heatmap overlay and hint.
-
-**Unit 3 — Filtering & Edges**
-- **Kernel editor**: Editable 3×3 and 5×5 grids with Box, Gaussian, Sharpen, Emboss, and Identity presets, optional sum normalisation, correlation vs. true convolution toggle, and click-anywhere single-pixel arithmetic tracing.
-- **Median filter**: Odd kernel sizes `3×3` through `15×15`.
-- **Canny & Sobel**: Dual hysteresis thresholds, optional Gaussian pre-blur, Sobel gradient magnitude view, and an overlaid comparison view.
-- **Challenge A**: Remove 14% salt-and-pepper noise while preserving sharp edges (PSNR vs. clean).
-- **Challenge B**: Tune Canny thresholds and optional Gaussian pre-blur to match a target edge map (edge F1 with 1-pixel tolerance and TP/FP/FN overlay).
+### Key Interactive Features
+- **Comparison view modes**: switch between `Split`, `Side-by-side`, and `Output only` views, plus one-click **Export PNG** (`visionlab-output.png`).
+- **Drag-and-drop image upload**: drop any PNG/JPEG/WebP/BMP/GIF directly onto a Lab preview canvas (auto-downscaled to ≤ 1280 px on the long side).
+- **Live Python code panel**: collapsible snippets that stay synced with controls (including exact CNN filter matrices) and run as pasted on `input.png`.
+- **Unit 3 Kernel Editor**: heat-tinted positive/negative weight cells, one-click preset reset, correlation vs 180°-flipped convolution toggle, and single-pixel `BORDER_REFLECT_101` step-through.
+- **Unit 4 Template Matching**: click directly on the image to reposition the template patch (synced with sliders), heatmap & detection box views.
+- **Unit 5 IoU Canvas**: drag the prediction box and its bottom-right corner handle directly on the SVG canvas with live intersection shading.
+- **Collapsible desktop sidebar** and responsive mobile drawer/tabs.
 
 ---
 
 ## Correctness Guarantees
 
-- **RGBA vs. BGR**: Canvas pixel buffers are RGBA, while Python's `cv2.imread` / `cv2.imdecode` returns BGR. Both [backend/processor.py](backend/processor.py) and generated Python snippets convert explicitly.
+- **RGBA vs. BGR**: Canvas pixel buffers are RGBA; Python `cv2.imread`/`cv2.imdecode` return BGR. Both [backend/processor.py](backend/processor.py) and generated Python snippets convert explicitly.
 - **OpenCV 8-bit Hue**: Hue spans `0–179` (half of `0–359°`); `S` and `V` span `0–255`.
-- **Grayscale luminance**: Uses BT.601 weights (`Y = 0.299R + 0.587G + 0.114B`).
-- **Clipping, not `convertScaleAbs`**: Brightness/contrast uses saturating `np.clip(alpha * img.astype(np.float32) + beta, 0, 255).astype(np.uint8)` so negative values clamp to `0` instead of flipping positive.
-- **Correlation vs. convolution**: `cv2.filter2D` computes cross-correlation. When **Convolution** mode is selected, the kernel is rotated 180° before calling `filter2D` and in the step-through math.
-- **Consistent border mode**: `BORDER_REFLECT_101` is used explicitly across the FastAPI backend, the step-through arithmetic inspector, and generated Python code.
-- **Responsive pipeline**: Large uploads are downscaled to ≤ 1280 px on the long side, stale requests are aborted/dropped (latest-wins via `AbortController`), raw RGBA binary transfers avoid PNG compression overhead during slider/webcam interaction, and webcam streams stop automatically when leaving the Lab tab.
+- **Grayscale luminance**: BT.601 weights (`Y = 0.299R + 0.587G + 0.114B`).
+- **Clipping, not `convertScaleAbs`**: Brightness/contrast uses saturating `np.clip(alpha * img.astype(np.float32) + beta, 0, 255).astype(np.uint8)` so negative values clamp to `0`.
+- **Correlation vs. convolution**: `cv2.filter2D` computes cross-correlation; **Convolution** mode rotates the kernel 180° beforehand.
+- **Consistent border mode**: `cv2.BORDER_REFLECT_101` is used explicitly across backend, step-through inspector, and Python snippets.
 
 ---
 
 ## Tech Stack
 
-**Frontend**
-- [Vite](https://vite.dev/) + [React 19](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/) (strict)
-- [Tailwind CSS v4](https://tailwindcss.com/)
-- [Lucide React](https://lucide.dev/) & [Recharts](https://recharts.org/)
-- [Vitest](https://vitest.dev/)
-
-**Backend**
-- [FastAPI](https://fastapi.tiangolo.com/) + [Uvicorn](https://www.uvicorn.org/)
-- [OpenCV Python](https://pypi.org/project/opencv-python/) + [NumPy](https://numpy.org/)
-- `python-multipart` for image/frame uploads
-- `pytest` + `httpx` for API & parity tests
+- **Frontend**: Vite 8, React 19, TypeScript 7 (strict), Tailwind CSS v4, Lucide React, Recharts, Vitest
+- **Backend**: FastAPI, Uvicorn, `python-multipart`, OpenCV Python (`cv2`), NumPy, pytest, HTTPX
 
 ---
 
 ## Getting Started
 
-### 1. Install dependencies
+### Local development
 
-Frontend:
 ```bash
 npm install
-```
-
-Backend (inside `.venv`):
-```bash
 python3 -m venv .venv
 .venv/bin/pip install -r backend/requirements.txt
 ```
 
-### 2. Run both servers
+Start **both** FastAPI (`http://127.0.0.1:8000`) and Vite (`http://localhost:5173`, proxying `/api` → `:8000`) in one terminal:
 
-Start **both** FastAPI (`http://127.0.0.1:8000`) and Vite (`http://localhost:5173`, proxying `/api` → `:8000`) in a single terminal:
 ```bash
 npm start
 ```
-*(or `npm run dev:all` — press `Ctrl+C` to stop both cleanly.)*
 
-You can also run them separately if preferred:
-- Terminal 1: `npm run backend`
-- Terminal 2: `npm run dev`
+*(or `npm run dev:all`, or separately via `npm run backend` and `npm run dev`.)*
 
-FastAPI interactive API docs are available at `http://127.0.0.1:8000/docs`.
+FastAPI interactive docs: `http://127.0.0.1:8000/docs`.
 
----
+### Docker (single container)
 
-## API Endpoints
+```bash
+docker build -t visionlab .
+docker run -p 8000:8000 visionlab
+```
 
-| Method | Path | Description |
-| --- | --- | --- |
-| `GET` | `/api/health` | Returns `{ status, backend, version }` with the installed `cv2.__version__` |
-| `POST` | `/api/process` | Multipart form: `file` (PNG/JPEG or raw RGBA bytes), `payload` (JSON string), optional `input_format`/`output_format` (`"png"` default or `"rgba"`), `width`, `height`. Returns processed image bytes plus `X-Image-Width`, `X-Image-Height`, and `X-Elapsed-Ms` headers. |
-
-Environment variables:
-- `VISIONLAB_CORS_ORIGINS` (backend): comma-separated allowed origins (defaults to localhost ports `5173` and `4173`).
-- `VITE_API_PROXY` (Vite dev/preview): backend target for `/api` proxy (defaults to `http://127.0.0.1:8000`).
-- `VITE_API_BASE_URL` (frontend build): optional explicit API origin if not served behind a proxy.
+Open `http://localhost:8000` — FastAPI serves both `/api/*` and the built React SPA from `dist/`.
 
 ---
 
@@ -122,14 +90,25 @@ Environment variables:
 
 | Command | Purpose |
 | --- | --- |
-| `npm start` / `npm run dev:all` | Start both FastAPI and Vite together in one terminal |
+| `npm start` / `npm run dev:all` | Start FastAPI + Vite together in one terminal |
 | `npm run backend` | Start FastAPI only with auto-reload on `127.0.0.1:8000` |
-| `npm run dev` | Start the Vite frontend server only |
-| `npm run typecheck` | Run strict TypeScript checking (`tsc -b --noEmit`) |
-| `npm test` | Run frontend unit tests (Vitest) |
-| `npm run test:backend` | Run FastAPI endpoint & fixture parity tests (pytest) |
-| `npm run build` | Type-check and build production bundle into `dist/` |
-| `npm run preview` | Preview the production build locally (with `/api` proxy) |
+| `npm run dev` | Start Vite frontend server only |
+| `npm run typecheck` | Strict TypeScript check (`tsc -b --noEmit`) |
+| `npm test` | Run consolidated Vitest suite (`src/__tests__/visionlab.test.ts`) |
+| `npm run test:backend` | Run FastAPI endpoint & parity tests (`backend/test_api.py`) |
+| `npm run build` | Type-check and build code-split production bundle into `dist/` |
+| `npm run preview` | Preview production build locally (with `/api` proxy) |
+
+---
+
+## API Endpoints
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/health` | Returns `{ status, backend, version }` with installed `cv2.__version__` |
+| `POST` | `/api/process` | Multipart form: `file` (PNG/JPEG or raw RGBA bytes), `payload` (JSON), optional `input_format`/`output_format` (`"png"` or `"rgba"`), `width`, `height`. Returns processed image bytes + `X-Image-Width`, `X-Image-Height`, `X-Elapsed-Ms`, and optional `X-Meta-Json` headers. |
+
+Environment variables: `VISIONLAB_CORS_ORIGINS` (backend CORS list), `VITE_API_PROXY` (Vite dev/preview proxy target), `VITE_API_BASE_URL` (optional explicit API origin for split deployments).
 
 ---
 
@@ -137,55 +116,54 @@ Environment variables:
 
 | Challenge | Metric | Untouched | Reference | Pass Mark |
 | --- | --- | --- | --- | --- |
-| Unit 1 — Restore contrast | PSNR vs. clean | ~15.6 dB | ~37.7 dB (approx.) / ~49.8 dB (exact) | **≥ 26.0 dB** |
-| Unit 2 — Shadowed document | Exact ink F1 | Low (global fails) | Adaptive Gaussian | **≥ 0.90 (90%)** |
+| Unit 1A — Washed out | PSNR vs. clean | ~15.6 dB | ~37.7–49.8 dB | **≥ 26.0 dB** |
+| Unit 1B — Night shot | PSNR vs. clean | Darkened | Lifted α/β | **≥ 26.0 dB** |
+| Unit 1C — Over-exposed glare | PSNR vs. clean | Washed bright | High α, deep −β | **≥ 24.0 dB** |
+| Unit 2A — Shadowed document | Exact ink F1 | Global fails | Adaptive Gaussian | **≥ 0.90 (90%)** |
+| Unit 2B — ROI mask calibration | Mask IoU | Misaligned | Centered circle | **≥ 0.82** |
 | Unit 3A — Salt & pepper | PSNR vs. clean | ~13.3 dB | ~27.4 dB (Median 3×3) | **≥ 24.5 dB** |
-| Unit 3B — Match edge map | Edge F1 (1-px tol.) | Heavy noise FPs | 1.00 (exact target params) | **≥ 0.85 (85%)** |
-| Unit 4 — Count objects | Exact contour count | ~35 (incl. specks) | 7 (filter specks via min area) | **Exact match (7)** |
-| Unit 5 — Box localisation | IoU | ~0.08 | 1.00 (target match) | **≥ 0.80** |
+| Unit 3B — Match edge map | Edge F1 (1-px tol.) | Heavy noise FPs | 1.00 | **≥ 0.85 (85%)** |
+| Unit 3C — Mystery kernel | PSNR vs. target | Identity | Emboss (Convolution) | **≥ 30.0 dB** |
+| Unit 4A — Lab bench count | Exact contours | ~35 (incl. specks) | 7 | **Exact (7)** |
+| Unit 4B — Crowded tray count | Exact contours | Noise + debris | 10 | **Exact (10)** |
+| Unit 5 Stages 1–3 — Box IoU | IoU | Misaligned | Tight match | **≥ 0.80 / 0.80 / 0.88** |
 
 ---
 
 ## Python Parity Verification
-
-Every Lab and Challenge view includes a collapsible **Python (OpenCV + NumPy)** panel whose code runs as pasted on `input.png`.
-
-To regenerate fixtures and verify OpenCV Python parity via the FastAPI test suite:
 
 ```bash
 node scripts/generate_fixtures.mjs
 npm run test:backend
 ```
 
-Checks grayscale (BT.601), `np.clip` brightness/contrast, Emboss cross-correlation, and Emboss true convolution (180° flipped) with `cv2.BORDER_REFLECT_101` against `fixtures/expected.json` (max absolute diff ≤ 1 LSB).
+Verifies BT.601 grayscale, `np.clip` brightness/contrast, Emboss correlation, and Emboss true convolution (180° flipped) with `cv2.BORDER_REFLECT_101` against `fixtures/expected.json` (max abs diff ≤ 1 LSB).
 
 ---
 
 ## Project Structure
 
 ```text
+├── .github/workflows/ci.yml   # Automated CI (typecheck, Vitest, build, pytest)
+├── Dockerfile                 # Multi-stage build serving dist/ via FastAPI
+├── AGENTS.md                  # Compact repo map for fast navigation
 ├── backend/
-│   ├── main.py                # FastAPI app, CORS, /api/health & /api/process
-│   ├── processor.py           # OpenCV + NumPy operations (Unit 1 & Unit 3)
+│   ├── main.py                # FastAPI app, CORS, /api/*, optional SPA static fallback
+│   ├── processor.py           # OpenCV + NumPy operations (Units 1–5)
 │   ├── requirements.txt       # Python dependencies
-│   └── test_api.py            # FastAPI integration & fixture parity tests
-├── fixtures/                  # Generated input.png & expected.json parity fixtures
+│   └── test_api.py            # API & fixture parity tests
+├── fixtures/                  # Deterministic input.png & expected.json parity fixtures
 ├── scripts/
+│   ├── dev.mjs                # Single-command FastAPI + Vite launcher
 │   └── generate_fixtures.mjs  # Builds deterministic parity fixtures
 └── src/
-    ├── data/
-    │   └── curriculum.ts      # Single source of truth for modules, URLs & outcomes
-    ├── pages/
-    │   └── HomePage.tsx       # Educational course landing page
-    ├── components/            # AppShell, ModuleLayout, SplitCompare, CodePanel, charts
-    ├── hooks/                 # useRouter, useProgress, useBackendStatus, useImageSource, useProcessedPreview
-    ├── lib/                   # apiClient, color, kernel, histogram, metrics, pythonCode
-    ├── types/                 # Shared vision & API payload types
-    ├── units/
-    │   ├── unit1/             # Learn, Lab, PixelInspector, Challenge
-    │   ├── unit2/             # Learn, Lab, Challenge (Thresholding, Masking, Transforms)
-    │   ├── unit3/             # Learn, Lab (incl. Morphology), KernelEditor, StepThrough, Challenges A & B
-    │   ├── unit4/             # Learn, Lab, Challenge (Contours, Hough, Template Matching)
-    │   └── unit5/             # Learn, Lab, Challenge (CNN, Detection + NMS, IoU)
-    └── __tests__/             # Vitest suites
+    ├── App.tsx                # Top-level lazy routes, AppShell & ToastHost
+    ├── data/                  # curriculum.ts, topics.ts, topicQuizzes.ts
+    ├── pages/                 # HomePage.tsx, UnitPage.tsx, TopicPage.tsx
+    ├── components/            # AppShell, ModuleLayout, SplitCompare, CodePanel, Toast, HistogramChart
+    ├── hooks/                 # useApi, useImageSource, useProgress, useRouter
+    ├── lib/                   # apiClient, color, kernel, metrics (incl. histogram/IoU/NMS), pythonCode, sampleImages, imageUtils
+    ├── types/vision.ts        # Shared vision & API payload types
+    ├── units/unit{1..5}/      # Learn, Lab, Challenge (+ PixelInspector, KernelEditor, StepThrough)
+    └── __tests__/             # Consolidated visionlab.test.ts
 ```
